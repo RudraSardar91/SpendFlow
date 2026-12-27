@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpendFlow // Smart Expense Tracker</title>
+
+    <!-- Google Fonts (Plus Jakarta Sans: মডার্ন ফিনটেক ফন্ট) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- 4-DIGIT PIN LOCK OVERLAY -->
+    <div id="pinOverlay" class="pin-overlay">
+        <div class="pin-box">
+            <div class="pin-icon">🔒</div>
+            <h2 id="pinTitle">SpendFlow Locked</h2>
+            <p id="pinMsg">Enter 4-digit PIN</p>
+            <div class="pin-dots" id="pinDots">
+                <span></span><span></span><span></span><span></span>
+            </div>
+            <div class="pin-pad">
+                <button onclick="pressPin('1')">1</button>
+                <button onclick="pressPin('2')">2</button>
+                <button onclick="pressPin('3')">3</button>
+                <button onclick="pressPin('4')">4</button>
+                <button onclick="pressPin('5')">5</button>
+                <button onclick="pressPin('6')">6</button>
+                <button onclick="pressPin('7')">7</button>
+                <button onclick="pressPin('8')">8</button>
+                <button onclick="pressPin('9')">9</button>
+                <button class="pin-fn" onclick="clearPin()">C</button>
+                <button onclick="pressPin('0')">0</button>
+                <button class="pin-fn" onclick="backPin()">⌫</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="app-container">
+
+        <!-- ১. টপ হেডার ও Personal / Home সুইচার -->
+        <header class="top-header">
+            <div class="brand">Spend<span>Flow</span></div>
+            <div class="section-switcher">
+                <button class="switch-btn active" id="btn-personal" data-section="personal">👤 Personal</button>
+                <button class="switch-btn" id="btn-home" data-section="home">🏠 Home</button>
+            </div>
+        </header>
+
+        <!-- AUTO MONTH FILTER, LOCK & BACKUP BAR -->
+        <div class="utility-bar">
+            <input type="month" id="monthFilter" class="month-input" title="Select Month">
+            <div class="util-btns">
+                <button class="util-btn" id="pinSetBtn" title="Set/Change PIN">🔒 PIN</button>
+                <button class="util-btn" id="backupBtn" title="Download Backup">💾 Backup</button>
+                <button class="util-btn" id="restoreBtn" title="Restore Backup">📂 Restore</button>
+                <input type="file" id="restoreFile" accept=".json" style="display:none;">
+            </div>
+        </div>
+
+        <!-- ২. মেইন কন্টেন্ট -->
+        <main class="main-content">
+
+            <!-- ব্যালেন্স ও ইনকাম/খরচ কার্ড -->
+            <section class="balance-card">
+                <p class="card-label" id="sectionLabel">PERSONAL BALANCE</p>
+                <h1 class="total-balance" id="totalBalance">₹0</h1>
+
+                <div class="summary-row">
+                    <div class="summary-box income">
+                        <span>↓ Income</span>
+                        <strong id="totalIncome">₹0</strong>
+                    </div>
+                    <div class="summary-box expense">
+                        <span>↑ Expense</span>
+                        <strong id="totalExpense">₹0</strong>
+                    </div>
+                </div>
+
+                <!-- মাসিক বাজেট প্রোগ্রেস বার -->
+                <div class="budget-box">
+                    <div class="budget-top">
+                        <span>Monthly Budget: <strong id="budgetLimitText">₹2,000</strong></span>
+                        <button class="edit-budget-btn" id="editBudgetBtn">Edit</button>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill" id="budgetBar"></div>
+                    </div>
+                    <small id="budgetStatus">0% used</small>
+                </div>
+            </section>
+
+            <!-- নতুন হিসাব যোগ করার ফর্ম -->
+            <section class="form-card">
+                <h2 class="section-title">Add Transaction</h2>
+                <form id="txForm">
+                    <div class="type-toggle">
+                        <label>
+                            <input type="radio" name="txType" value="expense" checked>
+                            <span>Expense</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="txType" value="income">
+                            <span>Income</span>
+                        </label>
+                    </div>
+
+                    <div class="input-group">
+                        <input type="text" id="txTitle" placeholder="কি বাবদ? (যেমন: বাজার, রিচার্জ)" required>
+                    </div>
+
+                    <div class="input-row">
+                        <input type="number" id="txAmount" placeholder="টাকা (₹)" min="1" required>
+                        <select id="txCategory">
+                            <!-- JavaScript দিয়ে Personal/Home অনুযায়ী ক্যাটাগরি লোড হবে -->
+                        </select>
+                    </div>
+
+                    <button type="submit" class="submit-btn">+ Add Entry</button>
+                </form>
+            </section>
+
+            <!-- ক্যাটাগরি অনুযায়ী খরচের চার্ট -->
+            <section class="chart-card">
+                <h2 class="section-title">Spending Breakdown</h2>
+                <div id="categoryBreakdown" class="breakdown-list">
+                    <p class="empty-text">No expenses yet.</p>
+                </div>
+            </section>
+
+            <!-- লেনদেনের হিস্ট্রি লিস্ট -->
+            <section class="history-card">
+                <div class="history-header">
+                    <h2 class="section-title">Recent History</h2>
+                    <button class="export-btn" id="exportBtn">📤 Share Report</button>
+                </div>
+                <ul id="txList" class="tx-list">
+                    <!-- JavaScript দিয়ে প্রতিটা লেনদেন এখানে <li> হয়ে ঢুকবে -->
+                </ul>
+            </section>
+
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
