@@ -336,3 +336,19 @@ document.getElementById('restoreFile').addEventListener('change', (e) => {
 // ================= INIT =================
 updateCategoryDropdown();
 renderUI();
+
+// বাংলা সংখ্যা (০-৯) অটোমেটিক পরিষ্কার ইংরেজি সংখ্যায় (0-9) দেখানোর ফিক্স
+function fixBengaliDigits(str) {
+    const map = { '০':'0', '১':'1', '২':'2', '৩':'3', '৪':'4', '৫':'5', '৬':'6', '৭':'7', '৮':'8', '৯':'9' };
+    return String(str).replace(/[০-৯]/g, d => map[d]);
+}
+
+const _origLoadQDigitFix = loadQuestion;
+loadQuestion = function() {
+    _origLoadQDigitFix();
+    const qEl = document.getElementById('qText');
+    if (qEl) qEl.innerText = fixBengaliDigits(qEl.innerText);
+    document.querySelectorAll('.opt-btn').forEach(btn => {
+        btn.innerText = fixBengaliDigits(btn.innerText);
+    });
+};
